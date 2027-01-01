@@ -10,13 +10,6 @@
 .vim/undo/
 .vim/viminfo/
 
-# claude
-.claude/*
-!.claude/CLAUDE.md
-!.claude/CLAUDE.*.md
-!.claude/settings.json
-
-
 # vscode
 .vscode/profiles/
 *.bak
