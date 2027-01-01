@@ -74,8 +74,8 @@ print_success() {
 link() {
   local sourceFile=$1
   local targetFile=$2
-  if [ ! -e "$targetFile" ]; then
-    execute "ln -fs $sourceFile $targetFile" "$targetFile → $sourceFile"
+  if [ ! -e "$targetFile" ] && [ ! -L "$targetFile" ]; then
+    execute "ln -sfn $sourceFile $targetFile" "$targetFile → $sourceFile"
   else
     if [ "$(readlink "$targetFile")" == "$sourceFile" ]; then
       print_success "$targetFile → $sourceFile"
@@ -83,12 +83,12 @@ link() {
       if [ "$CODESPACES" == "true" ]; then
         # always overwrite in GitHub Codespace env
         rm -rf "$targetFile"
-        execute "ln -fs $sourceFile $targetFile" "$targetFile → $sourceFile"
+        execute "ln -sfn $sourceFile $targetFile" "$targetFile → $sourceFile"
       else
         ask_for_confirmation "'$targetFile' already exists, do you want to overwrite it?"
         if answer_is_yes; then
           rm -rf "$targetFile"
-          execute "ln -fs $sourceFile $targetFile" "$targetFile → $sourceFile"
+          execute "ln -sfn $sourceFile $targetFile" "$targetFile → $sourceFile"
         else
           print_error "$targetFile → $sourceFile"
         fi
@@ -104,7 +104,7 @@ link() {
 
 # finds all .dotfiles in this folder
 declare -a FILES_TO_SYMLINK=$(find . -type f -maxdepth 1 -name ".*" -not -name .DS_Store -not -name .git -not -name .gitignore | sed -e 's|//|/|' | sed -e 's|./.|.|')
-FILES_TO_SYMLINK="$FILES_TO_SYMLINK .vim .atom .bin .claude .codex" # add in vim and the binaries
+FILES_TO_SYMLINK="$FILES_TO_SYMLINK .vim .atom .bin" # add in vim and the binaries
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -133,6 +133,19 @@ main
 # https://neovim.io/doc/user/starting.html#config
 mkdir -p "$HOME/.config/nvim"
 link "$(pwd)/neovim-config.vim" "$HOME/.config/nvim/init.vim"
+
+# coding agents (file-level symlinks only; keep runtime data out of dotfiles)
+mkdir -p "$HOME/.claude/skills" "$HOME/.codex" "$HOME/.gemini" "$HOME/.agents/skills"
+link "$(pwd)/agents/AGENTS.md" "$HOME/.claude/CLAUDE.md"
+link "$(pwd)/agents/AGENTS.md" "$HOME/.gemini/GEMINI.md"
+link "$(pwd)/agents/AGENTS.codex.md" "$HOME/.codex/AGENTS.md"
+for skillDir in "$(pwd)"/agents/skills/*/; do
+  [ -d "$skillDir" ] || continue
+  skillName=$(basename "$skillDir")
+  skillPath="${skillDir%/}"
+  link "$skillPath" "$HOME/.agents/skills/$skillName"
+  link "$skillPath" "$HOME/.claude/skills/$skillName"
+done
 
 if [[ "$OSTYPE" == "darwin"* ]]; then
   # vscode config location:
