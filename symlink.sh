@@ -137,7 +137,7 @@ link "$(pwd)/neovim-config.vim" "$HOME/.config/nvim/init.vim"
 # coding agents (file-level symlinks only; keep runtime data out of dotfiles)
 mkdir -p "$HOME/.claude/skills" "$HOME/.codex" "$HOME/.gemini" "$HOME/.agents/skills"
 link "$(pwd)/agents/AGENTS.md" "$HOME/.claude/CLAUDE.md"
-link "$(pwd)/agents/AGENTS.md" "$HOME/.gemini/GEMINI.md"
+link "$(pwd)/agents/AGENTS.antigravity.md" "$HOME/.gemini/GEMINI.md"
 link "$(pwd)/agents/AGENTS.codex.md" "$HOME/.codex/AGENTS.md"
 for skillDir in "$(pwd)"/agents/skills/*/; do
   [ -d "$skillDir" ] || continue
